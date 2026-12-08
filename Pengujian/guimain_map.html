@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8"/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+html, body { margin:0; padding:0; }
+#map { width:100%; height:100vh; }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<script>
+var map = L.map('map').setView([1.118489, 104.048447], 18);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom:19 }).addTo(map);
+
+var rawPath = L.polyline([], {
+  color:'red', weight:4, opacity:0.9,
+  lineJoin:'round', lineCap:'round'
+}).addTo(map);
+
+var ekfPath = L.polyline([], {
+  color:'green', weight:4, opacity:0.9,
+  lineJoin:'round', lineCap:'round'
+}).addTo(map);
+
+function makeArrowIcon(color, heading) {
+  var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40">'
+    + '<g transform="rotate(' + heading + ', 20, 20)">'
+    + '<polygon points="20,8 27,28 20,24 13,28" fill="' + color + '" stroke="white" stroke-width="1.5"/>'
+    + '</g></svg>';
+  return L.divIcon({ html:svg, className:'', iconSize:[40,40], iconAnchor:[20,20] });
+}
+
+var rawMarker = L.marker([1.118489,104.048447], { icon: makeArrowIcon('red',   0) }).addTo(map);
+var ekfMarker = L.marker([1.118489,104.048447], { icon: makeArrowIcon('green', 0) }).addTo(map);
+
+map.removeLayer(ekfPath);
+map.removeLayer(ekfMarker);
+
+function updatePosition(mode, lat, lon, heading) {
+  var p = L.latLng(lat, lon);
+  if (mode === 'raw') {
+    rawPath.addLatLng(p);
+    rawMarker.setLatLng(p);
+    rawMarker.setIcon(makeArrowIcon('red', heading));
+  }
+  if (mode === 'ekf') {
+    ekfPath.addLatLng(p);
+    ekfMarker.setLatLng(p);
+    ekfMarker.setIcon(makeArrowIcon('green', heading));
+  }
+  map.setView(p);
+}
+
+function updateHeading(mode, heading) {
+  if (mode === 'raw') {
+    rawMarker.setIcon(makeArrowIcon('red',   heading));
+  } else {
+    ekfMarker.setIcon(makeArrowIcon('green', heading));
+  }
+}
+
+function switchLayer(mode) {
+  if (mode === 'raw') {
+    map.addLayer(rawPath);    map.addLayer(rawMarker);
+    map.removeLayer(ekfPath); map.removeLayer(ekfMarker);
+  } else if (mode === 'ekf') {
+    map.addLayer(ekfPath);    map.addLayer(ekfMarker);
+    map.removeLayer(rawPath); map.removeLayer(rawMarker);
+  } else {
+    map.removeLayer(rawPath);  map.removeLayer(rawMarker);
+    map.removeLayer(ekfPath);  map.removeLayer(ekfMarker);
+  }
+}
+
+function clearPath() {
+  rawPath.setLatLngs([]);
+  ekfPath.setLatLngs([]);
+}
+</script>
+</body>
+</html>

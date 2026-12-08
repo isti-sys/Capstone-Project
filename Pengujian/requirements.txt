@@ -1,0 +1,8 @@
+scipy
+numpy
+opencv-python
+matplotlib
+pandas
+pyserial
+PyQt6
+PyQt6-WebEngine
