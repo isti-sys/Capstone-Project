@@ -6,7 +6,6 @@ Folder ini berisi aplikasi pendukung pengujian komunikasi robot, pengolahan data
 
 | File/folder | Fungsi |
 | --- | --- |
-| `Robot.py` | Aplikasi antarmuka untuk sisi robot. |
 | `RobotSimulator.py` | Simulator robot untuk menjalankan pengujian tanpa perangkat robot fisik. |
 | `guimain.py` | Antarmuka Base Station untuk menerima dan menampilkan data pengujian. |
 | `Performance_Evaluation.py` | Mengolah CSV, merangkum metrik, dan membuat grafik evaluasi. Dapat menghitung PSNR/SSIM dari pasangan frame referensi dan frame yang diterima. |
